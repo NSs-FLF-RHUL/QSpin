@@ -30,7 +30,7 @@ function EoS_LInterpSkyrme(
 )
     i_rho, i_press, i_nb, i_rhoN, i_Yp, i_mp_ast, i_kFe, i_kFn = EoS_indices
     input = Array(input)
-    input = sortslices(input, dims = i_rho)
+    input = sortslices(input, dims = 1, by = x -> x[i_rho])
     rho = input[:, i_rho]
     if minimum(rho) > 0.0
         @info "The minimum density in the input file is greater than zero. Adding a zero density point to the input data."
