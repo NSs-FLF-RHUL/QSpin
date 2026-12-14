@@ -76,19 +76,26 @@ function EoS_LInterpSkyrme(
 
             imp_zero = findall(iszero, EoS_mp_ast_from_rho.u)
             inb_cci = findlast(x->x<0.2, EoS_nb_from_rho.u[imp_zero]*1e-39)
-            ρ_cci = EoS_rho_from_P.u[imp_zero[inb_cci]]
 
-            return (
-                EoS = EoS_P_from_rho,
-                EoS_inv = EoS_rho_from_P,
-                EoS_nb = EoS_nb_from_rho,
-                EoS_rhoN = EoS_rhoN_from_rho,
-                EoS_Yp = EoS_Yp_from_rho,
-                EoS_mp = EoS_mp_ast_from_rho,
-                EoS_kFe = EoS_kFe_from_rho,
-                EoS_kFn = EoS_kFn_from_rho,
-                ρ_cci = ρ_cci,
-            )
+            if isnothing(inb_cci)
+                error(
+                    "The core-crust interface density is not found in the input file. Please check the input file.",
+                )
+            else
+                ρ_cci = EoS_rho_from_P.u[imp_zero[inb_cci]]
+
+                return (
+                    EoS = EoS_P_from_rho,
+                    EoS_inv = EoS_rho_from_P,
+                    EoS_nb = EoS_nb_from_rho,
+                    EoS_rhoN = EoS_rhoN_from_rho,
+                    EoS_Yp = EoS_Yp_from_rho,
+                    EoS_mp = EoS_mp_ast_from_rho,
+                    EoS_kFe = EoS_kFe_from_rho,
+                    EoS_kFn = EoS_kFn_from_rho,
+                    ρ_cci = ρ_cci,
+                )
+            end
         else
             error(
                 "The pressure in the input file must be a monotonically increasing function of density.",
