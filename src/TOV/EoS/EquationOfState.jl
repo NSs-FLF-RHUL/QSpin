@@ -34,7 +34,16 @@ function EoS_Type(
     FileInput = nothing,
 )
     if EoSName == "LinterpSkyrme"
-        EOS = EoS_LInterpSkyrme(FileInput)
+        if !isnothing(Parameters)
+            if length(Parameters.EoS_indices) != 8
+                error("EoS_indices must be a tuple of length 8.")
+            else
+                EOS = EoS_LInterpSkyrme(FileInput; EoS_indices = Parameters.EoS_indices)
+            end
+        else
+            EOS = EoS_LInterpSkyrme(FileInput)
+        end
+
         return EOS
     else
         EOS = if EoSName == "GCA2018"
