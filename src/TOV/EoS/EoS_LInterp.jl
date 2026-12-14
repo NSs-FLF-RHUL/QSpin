@@ -22,10 +22,23 @@ function EoS_LInterp(
     i_rho, i_press = EoS_indices
     rho = sort(input[:, i_rho])
     press = sort(input[:, i_press])
-    EoS_P_from_rho =
-        PCHIPInterpolation(press, rho; extrapolation = ExtrapolationType.Extension)
-    EoS_rho_from_P =
-        PCHIPInterpolation(rho, press; extrapolation = ExtrapolationType.Extension)
+    if allunique(rho) == true
+
+        dPdrho = diff(press) ./ diff(rho)
+        if all(dPdrho .> 0)
+            EoS_P_from_rho =
+                PCHIPInterpolation(press, rho; extrapolation = ExtrapolationType.Extension)
+            EoS_rho_from_P =
+                PCHIPInterpolation(rho, press; extrapolation = ExtrapolationType.Extension)
+        else
+            error(
+                "The pressure in the input file must be a monotonically increasing function of density.",
+            )
+        end
+    else
+        error("The density in the input file must be unique.")
+    end
+
     return (
         EoS = EoS_P_from_rho,
         EoS_inv = EoS_rho_from_P,#, rho, press

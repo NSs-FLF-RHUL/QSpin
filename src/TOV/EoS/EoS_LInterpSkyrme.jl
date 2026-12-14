@@ -53,40 +53,50 @@ function EoS_LInterpSkyrme(
         kFe = input[:, i_kFe]
         kFn = input[:, i_kFn]
     end
+    if allunique(rho) == true
+        dPdrho = diff(press) ./ diff(rho)
+        if all(dPdrho .> 0)
 
+            EoS_P_from_rho =
+                PCHIPInterpolation(press, rho; extrapolation = ExtrapolationType.Extension)
+            EoS_rho_from_P =
+                PCHIPInterpolation(rho, press; extrapolation = ExtrapolationType.Extension)
+            EoS_nb_from_rho =
+                PCHIPInterpolation(nb, rho; extrapolation = ExtrapolationType.Extension)
+            EoS_rhoN_from_rho =
+                PCHIPInterpolation(rhoN, rho; extrapolation = ExtrapolationType.Extension)
+            EoS_Yp_from_rho =
+                PCHIPInterpolation(Yp, rho; extrapolation = ExtrapolationType.Extension)
+            EoS_mp_ast_from_rho =
+                PCHIPInterpolation(mp_ast, rho; extrapolation = ExtrapolationType.Extension)
+            EoS_kFe_from_rho =
+                PCHIPInterpolation(kFe, rho; extrapolation = ExtrapolationType.Extension)
+            EoS_kFn_from_rho =
+                PCHIPInterpolation(kFn, rho; extrapolation = ExtrapolationType.Extension)
 
-    EoS_P_from_rho =
-        PCHIPInterpolation(press, rho; extrapolation = ExtrapolationType.Extension)
-    EoS_rho_from_P =
-        PCHIPInterpolation(rho, press; extrapolation = ExtrapolationType.Extension)
-    EoS_nb_from_rho =
-        PCHIPInterpolation(nb, rho; extrapolation = ExtrapolationType.Extension)
-    EoS_rhoN_from_rho =
-        PCHIPInterpolation(rhoN, rho; extrapolation = ExtrapolationType.Extension)
-    EoS_Yp_from_rho =
-        PCHIPInterpolation(Yp, rho; extrapolation = ExtrapolationType.Extension)
-    EoS_mp_ast_from_rho =
-        PCHIPInterpolation(mp_ast, rho; extrapolation = ExtrapolationType.Extension)
-    EoS_kFe_from_rho =
-        PCHIPInterpolation(kFe, rho; extrapolation = ExtrapolationType.Extension)
-    EoS_kFn_from_rho =
-        PCHIPInterpolation(kFn, rho; extrapolation = ExtrapolationType.Extension)
+            imp_zero = findall(iszero, EoS_mp_ast_from_rho.u)
+            inb_cci = findlast(x->x<0.2, EoS_nb_from_rho.u[imp_zero]*1e-39)
+            ρ_cci = EoS_rho_from_P.u[imp_zero[inb_cci]]
 
-    imp_zero = findall(iszero, EoS_mp_ast_from_rho.u)
-    inb_cci = findlast(x->x<0.2, EoS_nb_from_rho.u[imp_zero]*1e-39)
-    ρ_cci = EoS_rho_from_P.u[imp_zero[inb_cci]]
-
-    return (
-        EoS = EoS_P_from_rho,
-        EoS_inv = EoS_rho_from_P,
-        EoS_nb = EoS_nb_from_rho,
-        EoS_rhoN = EoS_rhoN_from_rho,
-        EoS_Yp = EoS_Yp_from_rho,
-        EoS_mp = EoS_mp_ast_from_rho,
-        EoS_kFe = EoS_kFe_from_rho,
-        EoS_kFn = EoS_kFn_from_rho,
-        ρ_cci = ρ_cci,
-    )
+            return (
+                EoS = EoS_P_from_rho,
+                EoS_inv = EoS_rho_from_P,
+                EoS_nb = EoS_nb_from_rho,
+                EoS_rhoN = EoS_rhoN_from_rho,
+                EoS_Yp = EoS_Yp_from_rho,
+                EoS_mp = EoS_mp_ast_from_rho,
+                EoS_kFe = EoS_kFe_from_rho,
+                EoS_kFn = EoS_kFn_from_rho,
+                ρ_cci = ρ_cci,
+            )
+        else
+            error(
+                "The pressure in the input file must be a monotonically increasing function of density.",
+            )
+        end
+    else
+        error("The density in the input file must be unique.")
+    end
 end
 
 function EoS_LInterpSkyrme(
