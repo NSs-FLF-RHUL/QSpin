@@ -131,8 +131,8 @@ cc = let cc = 1
             )
 
             # Data Reading and Plotting
-            Data[cc+1, 5:end] = Array(sol)[1, :];
-            Data[1, 5:end] = sol.t;
+            Data[cc+1, 5:end] = Array(sol)[1, :]
+            Data[1, 5:end] = sol.t
             cc += 1
 
         end
