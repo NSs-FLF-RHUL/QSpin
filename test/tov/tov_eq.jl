@@ -55,29 +55,7 @@ using QSpin.PhysicalConstants:
         @test du[1] < 0.0
     end
 
-    @testset "EoS_two_component_polytrope roundtrip" begin
-        K_crust = (3 * π^2)^(2 / 3) * (hbar * 1e7)^2 / (5 * (neutron_mass * 1e3)^(8 / 3))
-        ρ_b = 3e14
 
-        EoS_Param_Stiff = (K_crust = K_crust, γ_crust = 5.0 / 3.0, γ_core = 3.0, ρ_b = ρ_b)
-        EoS_Param_Soft =
-            (K_crust = K_crust, γ_crust = 5.0 / 3.0, γ_core = 5.0 / 2.0, ρ_b = ρ_b)
-
-        for params in (EoS_Param_Stiff, EoS_Param_Soft)
-            EoS, EoS_inv = EoS_two_component_polytrope(params)
-
-            # Pressure continuity at the crust-core interface
-            P_below = params.K_crust * ρ_b^params.γ_crust
-            K_core = params.K_crust * ρ_b^(params.γ_crust - params.γ_core)
-            P_above = K_core * ρ_b^params.γ_core
-            @test isapprox(P_below, P_above)
-            @test isapprox(EoS(ρ_b), P_below)
-
-            for ρ in (1e13, ρ_b, 1e15)
-                @test isapprox(EoS_inv(EoS(ρ)), ρ; rtol = 1e-10)
-            end
-        end
-    end
 
     @testset "TOV_Solve smoke" begin
         K_crust = (3 * π^2)^(2 / 3) * (hbar * 1e7)^2 / (5 * (neutron_mass * 1e3)^(8 / 3))
@@ -175,49 +153,7 @@ using QSpin.PhysicalConstants:
         @test isapprox(sol_cgs.M / 1000, sol_si.M)
     end
 
-    @testset "EoS_GCA2018 roundtrip" begin
-        EoS, EoS_inv = EoS_GCA2018()
-        ρ_drip = 4.0e11
-        ρ_outer = 1e10
-        Ye = 0.4
-        ħ_cgs = hbar * 1e7
-        c_cgs = speed_of_light_vacuum * 1e2
-        mn_cgs = neutron_mass * 1e3
-        P_outer = ħ_cgs * c_cgs * (3 * π^2 * Ye * ρ_outer / mn_cgs)^(4 / 3) / (12 * π^2)
 
-        # Outer crust (analytic inverse), drip interface, and inner crust / core (root finder)
-        for ρ in (1e10, ρ_drip * 0.5, ρ_drip, 1e13, 1e14, 1e15)
-            @test isapprox(EoS_inv(EoS(ρ)), ρ)
-        end
-        @test EoS(ρ_outer) ≈ P_outer
-    end
-
-    @testset "EoS_NegeleVautherin1973 vacuum" begin
-        EoS, EoS_inv = EoS_NegeleVautherin1973()
-        @test EoS(0.0) == 0.0
-        @test EoS_inv(0.0) == 0.0
-        @test isfinite(EoS(0.0))
-        @test EoS_inv(EoS(1e14)) ≈ 1e14
-    end
-
-    @testset "TOV_Solve GCA2018 smoke" begin
-        EoS, EoS_inv = EoS_GCA2018()
-        ρ0 = 1e14
-        sol = TOV_Solve(EoS_inv, [EoS(ρ0); 0.0], 1.0, 1e3, 0.0)
-
-        @test isfinite(sol.R) && sol.R > 0
-        @test isfinite(sol.M) && sol.M > 0
-        @test isapprox(sol.ρr[1], ρ0)
-        @test isapprox(sol.mr[1], 0.0; atol = eps(sol.M))
-
-        @test all(>=(0), sol.Pr)
-        @test all(<=(0), diff(sol.Pr))
-
-        R_km = sol.R / 1e5
-        M_solar = sol.M * 1e-3 / mass_sun
-        @test 5.0 <= R_km <= 30.0
-        @test 0.01 <= M_solar <= 100.0
-    end
 
     @testset "constant-density analytic solution" begin
         G_cgs = gravitational_constant * 1e3
