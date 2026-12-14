@@ -60,13 +60,15 @@ function EoS_GCA2018(
     EoS_rho_from_P_intp = PCHIPInterpolation(ρ_intp, P_intp)
 
     function EoS_rho_from_P(P)
-        ρ = if P <= 0
+        ρ = if !isfinite(P)
+            error("The pressure P is not finite.")
+        elseif P <= 0
             0.0
         elseif isapprox(P, P_drip; rtol = 1e-12)
             ρ_drip
         elseif P < P_drip
             (12 * π^2 * P / ħ / c)^(3/4) * mn / (3 * π^2 * Ye)
-        elseif P > P_drip
+        elseif P > P_drip && isfinite(P)
             rho_guess = EoS_rho_from_P_intp.(P)
             func = y -> EoS_P_from_rho(y) - P
             try
@@ -82,7 +84,6 @@ function EoS_GCA2018(
                 @show P rho_guess EoS_P_from_rho(rho_guess)
                 rethrow(eval)
             end
-
         end
         return ρ
     end
