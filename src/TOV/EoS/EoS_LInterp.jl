@@ -22,7 +22,7 @@ function EoS_LInterp(
     i_rho, i_press = EoS_indices
     rho = sort(input[:, i_rho])
     press = sort(input[:, i_press])
-    if allunique(rho) == true
+    if allunique(rho)
 
         dPdrho = diff(press) ./ diff(rho)
         if all(dPdrho .> 0)

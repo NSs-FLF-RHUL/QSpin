@@ -53,7 +53,7 @@ function EoS_LInterpSkyrme(
         kFe = input[:, i_kFe]
         kFn = input[:, i_kFn]
     end
-    if allunique(rho) == true
+    if allunique(rho)
         dPdrho = diff(press) ./ diff(rho)
         if all(dPdrho .> 0)
 
