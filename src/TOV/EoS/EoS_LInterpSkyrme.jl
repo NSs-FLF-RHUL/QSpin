@@ -55,7 +55,7 @@ function EoS_LInterpSkyrme(
     end
     if allunique(rho)
         dPdrho = diff(press) ./ diff(rho)
-        if all(dPdrho .> 0)
+        if all(>(0), dPdrho)
 
             EoS_P_from_rho =
                 PCHIPInterpolation(press, rho; extrapolation = ExtrapolationType.Extension)
