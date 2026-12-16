@@ -74,6 +74,7 @@ function EoS_LInterpSkyrme(
                 PCHIPInterpolation(kFn, rho; extrapolation = ExtrapolationType.Extension)
 
             imp_zero = findall(iszero, EoS_mp_ast_from_rho.u)
+            # Definining the core-crust interface density as the density where the baryonic number density is less than 0.2 fm^-3, which is about 0.2*1e39 cm^-3.
             inb_cci = findlast(x->x<0.2, EoS_nb_from_rho.u[imp_zero]*1e-39)
 
             if isnothing(inb_cci)
