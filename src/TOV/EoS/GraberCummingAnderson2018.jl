@@ -48,7 +48,7 @@ function EoS_GCA2018(
             P = (nb) .* pressure_sum .* exp.(energy_sum) * 1e6 * electron_volt * 1e7 #
         end
 
-        return @. P
+        return P
     end
 
     P_drip = EoS_P_from_rho(ρ_drip)
