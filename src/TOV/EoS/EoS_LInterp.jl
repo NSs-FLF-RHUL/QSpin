@@ -20,8 +20,11 @@ function EoS_LInterp(
     EoS_indices::Tuple{Int64,Int64},
 )
     i_rho, i_press = EoS_indices
-    rho = sort(input[:, i_rho])
-    press = sort(input[:, i_press])
+
+    input = sortslices(input, dims = 1, by = x -> x[i_rho])
+    rho = input[:, i_rho]
+    press = input[:, i_press]
+
     if allunique(rho)
 
         dPdrho = diff(press) ./ diff(rho)
