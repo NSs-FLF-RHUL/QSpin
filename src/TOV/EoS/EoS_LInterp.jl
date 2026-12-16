@@ -20,15 +20,15 @@ function EoS_LInterp(
     EoS_indices::Tuple{Int64,Int64},
 )
     i_rho, i_press = EoS_indices
-
+    input = Array(input)
     input = sortslices(input, dims = 1, by = x -> x[i_rho])
     rho = input[:, i_rho]
     press = input[:, i_press]
 
     if allunique(rho)
 
-        dPdrho = diff(press) ./ diff(rho)
-        if all(dPdrho .> 0)
+        if all(>(0), diff(press))
+
             EoS_P_from_rho =
                 PCHIPInterpolation(press, rho; extrapolation = ExtrapolationType.Extension)
             EoS_rho_from_P =
