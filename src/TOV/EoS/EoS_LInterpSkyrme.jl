@@ -32,7 +32,7 @@ function EoS_LInterpSkyrme(
     input = Array(input)
     input = sortslices(input, dims = 1, by = x -> x[i_rho])
     rho = input[:, i_rho]
-    if minimum(rho) > 0.0
+    if rho[1] > 0.0
         @info "The minimum density in the input file is greater than zero. Adding a zero density point to the input data."
         rho = [0; input[:, i_rho]]
         press = [0; input[:, i_press]]
@@ -42,7 +42,7 @@ function EoS_LInterpSkyrme(
         mp_ast = [0; input[:, i_mp_ast]]
         kFe = [0; input[:, i_kFe]]
         kFn = [0; input[:, i_kFn]]
-    elseif minimum(rho) < 0.0
+    elseif rho[1] < 0.0
         error("The density in the input file must be non-negative.")
     else
         press = input[:, i_press]
