@@ -19,6 +19,10 @@ function EoS_LInterp(
     input::Union{DataFrame,AbstractMatrix{Float64}},
     EoS_indices::Tuple{Int64,Int64},
 )
+
+    if maximum(EoS_indices) > size(input, 2)
+        error("EoS_indices must be within the number of columns in the input data.")
+    end
     i_rho, i_press = EoS_indices
     input = Array(input)
     input = sortslices(input, dims = 1, by = x -> x[i_rho])

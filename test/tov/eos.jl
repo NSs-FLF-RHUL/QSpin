@@ -81,6 +81,18 @@
         @test isapprox(EOS.EoS(rho), press)
         @test isapprox(EOS.EoS_inv(press), rho)
 
+        @test_throws MethodError QSpin.TOV.EquationOfState.EoS_LInterp(Float64[], Int[])
+        @test_throws MethodError QSpin.TOV.EquationOfState.EoS_LInterp(input, Int[])
+        @test_throws MethodError QSpin.TOV.EquationOfState.EoS_LInterp(input, (1, 2, 3))
+        @test_throws Exception QSpin.TOV.EquationOfState.EoS_LInterp(input, (1, 3))
+        @test_throws Exception QSpin.TOV.EquationOfState.EoS_LInterp(input, (4, 3))
+        # Making density array (unsorted to check the sorting part of the scripts)
+        rho = [1.1, 3.3, 3.3, 4.4, 5.5, 6.6, 7.7, 9.1, 8.8, 10.0]
+        # Quadratic EoS
+        press = rho .^ 2
+        # Making an input array for the test
+        input = [rho press]
+        @test_throws Exception QSpin.TOV.EquationOfState.EoS_LInterp(input, (1, 5))
     end
     @testset "EoS_LInterp - Path input" begin
         file_name = joinpath(@__DIR__, "test.dat")
