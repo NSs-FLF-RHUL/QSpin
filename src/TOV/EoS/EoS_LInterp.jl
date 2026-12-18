@@ -39,7 +39,7 @@ function EoS_LInterp(
                 PCHIPInterpolation(rho, press; extrapolation = ExtrapolationType.Extension)
         else
             error(
-                "The pressure in the input file is not a monotonically increasing with density.",
+                "The pressure in the input file is not monotonically increasing with density.",
             )
         end
     else
