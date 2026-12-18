@@ -28,6 +28,9 @@ function EoS_LInterpSkyrme(
         16,
     ),
 )
+    if maximum(EoS_indices) > size(input, 2)
+        error("EoS_indices must be within the number of columns in the input data.")
+    end
     i_rho, i_press, i_nb, i_rhoN, i_Yp, i_mp_ast, i_kFe, i_kFn = EoS_indices
     input = Array(input)
     input = sortslices(input, dims = 1, by = x -> x[i_rho])

@@ -84,15 +84,21 @@
         @test_throws MethodError QSpin.TOV.EquationOfState.EoS_LInterp(Float64[], Int[])
         @test_throws MethodError QSpin.TOV.EquationOfState.EoS_LInterp(input, Int[])
         @test_throws MethodError QSpin.TOV.EquationOfState.EoS_LInterp(input, (1, 2, 3))
-        @test_throws Exception QSpin.TOV.EquationOfState.EoS_LInterp(input, (1, 3))
-        @test_throws Exception QSpin.TOV.EquationOfState.EoS_LInterp(input, (4, 3))
+        @test_throws ErrorException(
+            "EoS_indices must be within the number of columns in the input data.",
+        ) QSpin.TOV.EquationOfState.EoS_LInterp(input, (1, 3))
+        @test_throws ErrorException(
+            "EoS_indices must be within the number of columns in the input data.",
+        ) QSpin.TOV.EquationOfState.EoS_LInterp(input, (4, 3))
         # Making density array (unsorted to check the sorting part of the scripts)
         rho = [1.1, 3.3, 3.3, 4.4, 5.5, 6.6, 7.7, 9.1, 8.8, 10.0]
         # Quadratic EoS
         press = rho .^ 2
         # Making an input array for the test
         input = [rho press]
-        @test_throws Exception QSpin.TOV.EquationOfState.EoS_LInterp(input, (1, 5))
+        @test_throws ErrorException(
+            "EoS_indices must be within the number of columns in the input data.",
+        ) QSpin.TOV.EquationOfState.EoS_LInterp(input, (1, 5))
     end
     @testset "EoS_LInterp - Path input" begin
         file_name = joinpath(@__DIR__, "test.dat")
@@ -148,7 +154,20 @@
         @test isapprox(EOS.EoS(rho), press, rtol = 0.02)
         @test minimum(rho) >= 0.0
         @test maximum(EOS.EoS_inv(press)) >= 0.0
-
+        @test_throws MethodError QSpin.TOV.EquationOfState.EoS_LInterpSkyrme(
+            Float64[],
+            Int[],
+        )
+        @test_throws TypeError QSpin.TOV.EquationOfState.EoS_LInterpSkyrme(
+            file_name;
+            EoS_indices = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10),
+        )
+        @test_throws ErrorException(
+            "EoS_indices must be within the number of columns in the input data.",
+        ) QSpin.TOV.EquationOfState.EoS_LInterpSkyrme(
+            file_name;
+            EoS_indices = (1, 2, 3, 4, 5, 6, 7, 17),
+        )
     end
 
 end
